@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letterbox</title>
+<meta name="claude:search" content="Letterbox, a sealed digital letter. The reader opens it with a button during set hours. Calm paper-and-ink design.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dcecfe;--paper:#ffffff;--ink:#525252;--soft:#5f6470;--seal:#f2c6d0;--cloud:#a9c8f0;--puff:#ffffff;color-scheme:light}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:80px;pointer-events:none;background:radial-gradient(circle at 50% 0,var(--cloud) 55px,#0000 56px) 0 0/90px 80px repeat-x}
+body::before{top:0}
+body::after{bottom:0;transform:scaleY(-1)}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Newsreader,Georgia,serif}
+main{position:relative;z-index:1;max-width:36rem;margin:0 auto;padding:11rem 1rem 7rem}
+.paper{background:var(--paper);padding:2.5rem 1.75rem;border-radius:28px;border:6px solid var(--puff);box-shadow:0 18px 40px -24px #3b6ab088;text-align:center}
+h1{font:700 2.5rem/1.2 'Dancing Script',cursive;margin:0 0 .5rem}
+p{color:var(--soft);margin:.5rem 0}
+button{margin-top:1.5rem;width:7rem;height:7rem;border-radius:50%;border:0;background:var(--seal);color:#4a4a4a;font:500 1.15rem Newsreader,Georgia,serif;cursor:pointer;box-shadow:inset 0 0 0 6px #ffffff99}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+canvas{display:block;width:100%}
+[hidden]{display:none!important}
+.deco{position:fixed;top:0;width:52px;pointer-events:none;transform-origin:top center;animation:sway 4s ease-in-out infinite alternate}
+.deco i{display:block;width:2px;height:var(--h);margin:0 auto;background:var(--cloud)}
+.deco svg{display:block;width:100%}
+.heart{position:fixed;color:#eaa9b9;pointer-events:none;animation:float 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes float{to{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.deco,.heart{animation:none}}
+</style></head><body>
+<svg width="0" height="0" aria-hidden="true"><symbol id="sock" viewBox="0 0 60 70"><rect x="3" y="2" width="54" height="38" rx="5" fill="#fff" stroke="#a9c8f0" stroke-width="3"/><path d="M5 5l25 20L55 5" fill="none" stroke="#a9c8f0" stroke-width="3"/><path d="M30 12l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#f2c6d0"/></symbol></svg>
+<div class="deco" style="left:4%;--h:60px" aria-hidden="true"><i></i><svg viewBox="0 0 60 70"><use href="#sock"/></svg></div>
+<div class="deco" style="left:28%;--h:14px;animation-delay:-2s" aria-hidden="true"><i></i><svg viewBox="0 0 60 70"><use href="#sock"/></svg></div>
+<div class="deco" style="right:24%;--h:26px;animation-delay:-1s" aria-hidden="true"><i></i><svg viewBox="0 0 60 70"><use href="#sock"/></svg></div>
+<div class="deco" style="right:4%;--h:76px;animation-delay:-3s" aria-hidden="true"><i></i><svg viewBox="0 0 60 70"><use href="#sock"/></svg></div>
+<span class="heart" style="left:8%;bottom:16%;font-size:2rem" aria-hidden="true">★</span>
+<span class="heart" style="right:9%;bottom:24%;font-size:1.4rem;animation-delay:-1.5s" aria-hidden="true">★</span>
+<span class="heart" style="right:18%;bottom:11%;font-size:1rem" aria-hidden="true">★</span>
+<main>
+<div class="paper" id="cover"><h1>Ada surat untukmu</h1><p id="status" aria-live="polite">Memeriksa jam…</p><button id="open" disabled>Buka</button></div>
+<div class="paper" id="letter" hidden><canvas id="cv"></canvas></div>
+</main><script>
+const D="xXw1RM+BAJfryNWH2QTLfeBBpFUUX/qnkxM7TzSq86zN4JZpogFfOLY6jinvZGJ7961U0hSa+lBw7YbYvJjUt4MXAVJK6WbdlkiDk0IjFYLHiHKD3DVK/Nm77NrOS8bbvlg8NMcQ2fVKuIWUlyARc9dyNGcHR8nrqPPwG/kLtnrou4aXeQG96Qd6j25dBVIVZdlJu1lXrC7w93CGtNRU46rqIUMp4mLDAdk6giJdop5GRNkMbZsA7XbZaZRMdLiwob7YoTbZECI2121xuxtBsosQgor4gt72a0emGY8lZfmjsn/CUVv2gTRHhSozlFxHbStrYfX7UqLjbPPou5RJ1DuHl3bW0NWAm6MKK/Ktm4GVpS557MJu16rDUOqpX2eitkL9CzkRXQC2f68kS+uzr48ZfO+bEL9faghOLIeJXEsgcJo0y6IOOCdEbk6cJm9HH0DRs3sMwP9tIgPejI3umjT2DJpDrlDPaDfb5I6LwJJz01jMizbOdHaPZ8efdPcR30v/Jez/R1T6JdL0Dotaw2ta7qYUmf00jU89PQ7XlIc0cyk64Aof409C6gqy5WsOebraFE2qLuss6vb4Dxr3nWtXh9+Nn8/eRPZ+xFVyoyX0KgrY5YoTWrMw1nYZyCJ2X0WbsnGTpfFy9eulYjZuKX+HQ7lX8T4v9rBDUDqnXi5DEQNqFv4QhjR8nHFy8+sVZ4+ALiQBU4Q4dTb9LBdSjPwWWmEqetk3+ZdSJLRt3mgtXiQMAnBsq8RZooPcY/6oRzrIt5o6cjyzbBWi7BiR62su94bi9yOwqlplkDYnMPeXGMKBoVnR5rZxUyxYx9SHwrXnMXxbpZR4ZhAjLLYvxPaDORWPhNTYkM2OeQTnzugCJQYnKPGqeB+RpDYH96dPF8zSnaRB6XjUcjPO5wIDvQNT9ZymY0rq6aajGXKBf0f7T1n37ypXbzp9HC2ZatgdsnqY7gDFiOyfwIHGH+kPHrtElsLC3W/pvYN5jxtjkEGxRzqsLku6Qqh70fD+nicwjIZNanOzrQ46HRtEhonvtuDN83i0c7/PZl1HLXqrjNxOh/P7f3uHyfgvxSQZCuZSHpdfuNf4PQjXayemibqyH3A=",I="mI4N6UdrBkJfJV+a",A="HJklqwL6yPhxY+RkYkwI9VgyQPQufl/9xKwpIIFG8fA=",B="90LlcgQy3zDdn5nF5urEDGJzjvSFauQcL4vpa8aMq2w=";
+const $=id=>document.getElementById(id),u=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+let plain=null;
+const isOpen=()=>{const h=new Date(Date.now()+7*36e5).getUTCHours();return h>=9&&h<19};
+function draw(){
+ if(!plain)return;
+ const cv=$('cv'),w=cv.clientWidth,r=devicePixelRatio||1,g=cv.getContext('2d'),font='19px Newsreader, Georgia, serif',lines=[];
+ g.font=font;
+ for(const para of plain.split('\n')){let l='';for(const word of para.split(' ')){const t=l?l+' '+word:word;if(g.measureText(t).width>w&&l){lines.push(l);l=word}else l=t}lines.push(l,'')}
+ lines.pop();
+ const h=lines.length*30;cv.width=w*r;cv.height=h*r;cv.style.height=h+'px';
+ g.scale(r,r);g.font=font;g.textBaseline='top';g.fillStyle=getComputedStyle(document.body).color;
+ lines.forEach((l,i)=>g.fillText(l,0,i*30+4));
+}
+function tick(){
+ const ok=isOpen();
+ if(!ok){plain=null;$('cv').width=0;$('letter').hidden=true;$('cover').hidden=false}
+ $('open').disabled=!ok;
+ $('status').textContent=ok?'Surat ini sudah bisa dibuka, sampai pukul 19.00 WIB.':'Hayoloo.. belum waktunya buka, sana tidur dulu 😴 Balik lagi jam 09.00 sampai 19.00 WIB, yaa.';
+}
+$('open').onclick=async()=>{
+ if(!isOpen())return tick();
+ try{
+  const b=u(B),k=u(A).map((v,i)=>v^b[i]);
+  const key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['decrypt']);
+  plain=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(I)},key,u(D)));
+  await document.fonts.load('19px Newsreader').catch(()=>{});
+  $('cover').hidden=true;$('letter').hidden=false;draw();
+ }catch(e){$('status').textContent='Surat tidak bisa dibuka di browser ini. Coba pakai Chrome atau Safari terbaru.'}
+};
+addEventListener('resize',draw);
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+tick();setInterval(tick,5000);
+</script></body></html>
